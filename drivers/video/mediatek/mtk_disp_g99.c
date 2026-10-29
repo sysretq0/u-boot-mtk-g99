@@ -34,6 +34,7 @@
 #include <asm/io.h>
 #include <asm/cache.h>
 #include <time.h>
+#include <linux/ioport.h>
 
 /* ── Hardware register bases ─────────────────────────────────────────── */
 
@@ -147,7 +148,8 @@
  *   +0x3c : device_active(cons)
  * Читать: md.l 0xff4a1400 10
  */
-#define DIAG_ADDR		(LK_DEFAULT_FB + DISP_FB_SIZE)	/* 0xff4a1400 */
+static ulong g_diag_addr = LK_DEFAULT_FB + DISP_FB_SIZE;
+#define DIAG_ADDR		g_diag_addr
 
 static ulong last_sync_ms;
 
@@ -366,12 +368,33 @@ static int mtk_disp_probe(struct udevice *dev)
 		return ret;
 	}
 
-	fb_phys = readl(OVL0_L0_ADDR);
-	if (!fb_phys || fb_phys == 0xffffffff) {
-		fb_phys = LK_DEFAULT_FB;
-		printf("mtk_disp: using default FB @ 0x%lx\n", fb_phys);
-	} else {
-		printf("mtk_disp: FB from OVL0_L0_ADDR = 0x%lx\n", fb_phys);
+	fb_phys = 0;
+	{
+		ofnode rm_node = ofnode_path("/reserved-memory");
+		if (ofnode_valid(rm_node)) {
+			ofnode child;
+			ofnode_for_each_subnode(child, rm_node) {
+				const char *name = ofnode_get_name(child);
+				if (name && strstr(name, "framebuffer")) {
+					struct resource res;
+					if (!ofnode_read_resource(child, 0, &res)) {
+						fb_phys = (ulong)res.start;
+						printf("mtk_disp: FB from DT reserved-memory = 0x%lx\n", fb_phys);
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	if (!fb_phys) {
+		fb_phys = readl(OVL0_L0_ADDR);
+		if (!fb_phys || fb_phys == 0xffffffff) {
+			fb_phys = LK_DEFAULT_FB;
+			printf("mtk_disp: using default FB @ 0x%lx\n", fb_phys);
+		} else {
+			printf("mtk_disp: FB from OVL0_L0_ADDR = 0x%lx\n", fb_phys);
+		}
 	}
 
 	if (fb_phys < 0x40000000UL || fb_phys > 0x2fffffffffUL) {
@@ -379,6 +402,8 @@ static int mtk_disp_probe(struct udevice *dev)
 		       fb_phys, (ulong)LK_DEFAULT_FB);
 		fb_phys = LK_DEFAULT_FB;
 	}
+
+	g_diag_addr = fb_phys + DISP_FB_SIZE;
 
 	mtk_disp_pipeline_init(fb_phys);
 

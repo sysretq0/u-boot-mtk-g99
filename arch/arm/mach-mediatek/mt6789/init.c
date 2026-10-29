@@ -76,7 +76,7 @@ static struct mm_region mt6789_mem_map[] = {
 		.attrs = PTE_BLOCK_MEMTYPE(MT_NORMAL) | PTE_BLOCK_OUTER_SHARE
 	},
 	{
-		/* EMI Reserved  */
+		/* EMI Reserved (Infinix: 0x7d000000, ADVAN: 0x7f000000) */
 		.virt = 0x7d000000UL,
 		.phys = 0x7d000000UL,
 		.size = 0x00500000UL,
@@ -85,7 +85,16 @@ static struct mm_region mt6789_mem_map[] = {
 		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
 	},
 	{
-		/* SSPM-AP Reserved */
+		/* EMI Reserved (ADVAN) */
+		.virt = 0x7f000000UL,
+		.phys = 0x7f000000UL,
+		.size = 0x00500000UL,
+		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_NGNRNE) |
+		PTE_BLOCK_NON_SHARE |
+		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
+	},
+	{
+		/* SSPM-AP Reserved (Infinix: 0x9f560000, ADVAN: 0x9fd60000) */
 		.virt = 0x9f560000UL,
 		.phys = 0x9f560000UL,
 		.size = 0x00110000UL,
@@ -94,19 +103,28 @@ static struct mm_region mt6789_mem_map[] = {
 		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
 	},
 	{
-		/* CCCI Reserved  */
-		.virt = 0xbf9f0000UL,
-		.phys = 0xbf9f0000UL,
-		.size = 0x00010000UL,
+		/* SSPM-AP Reserved (ADVAN) */
+		.virt = 0x9fd60000UL,
+		.phys = 0x9fd60000UL,
+		.size = 0x00110000UL,
 		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_NGNRNE) |
 		PTE_BLOCK_NON_SHARE |
 		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
 	},
 	{
-		/* SCP Reserved  */
-		.virt = 0xbfa00000UL,
-		.phys = 0xbfa00000UL,
-		.size = 0x00400000UL,
+		/* CCCI Reserved (Infinix: 0xbf9f0000, ADVAN: 0xbf7f0000) */
+		.virt = 0xbf7f0000UL,
+		.phys = 0xbf7f0000UL,
+		.size = 0x00210000UL,
+		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_NGNRNE) |
+		PTE_BLOCK_NON_SHARE |
+		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
+	},
+	{
+		/* SCP Reserved (Infinix: 0xbfa00000, ADVAN: 0xbf800000) */
+		.virt = 0xbf800000UL,
+		.phys = 0xbf800000UL,
+		.size = 0x00600000UL,
 		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_NGNRNE) |
 		PTE_BLOCK_NON_SHARE |
 		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
@@ -121,18 +139,26 @@ static struct mm_region mt6789_mem_map[] = {
 		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
 	},
 	{
-		/* TEE Reserved 0 */
+		/* TEE Reserved 0 (covers 0x70000000 - 0x76c00000) */
 		.virt = 0x70000000UL,
 		.phys = 0x70000000UL,
-		.size = 0x04600000UL,
+		.size = 0x06c00000UL,
 		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_NGNRNE) |
 		PTE_BLOCK_NON_SHARE |
 		PTE_BLOCK_PXN | PTE_BLOCK_UXN,
 	},
 	{
-		/* TEE Reserved 1 */
+		/* TEE Reserved 1 (Infinix: 0x7de00000, ADVAN: 0x7f600000) */
 		.virt = 0x7de00000UL,
 		.phys = 0x7de00000UL,
+		.size = 0x00800000UL,
+		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_NGNRNE) |
+		PTE_BLOCK_NON_SHARE | PTE_BLOCK_PXN | PTE_BLOCK_UXN,
+	},
+	{
+		/* TEE Reserved 1 (ADVAN: 0x7f600000) */
+		.virt = 0x7f600000UL,
+		.phys = 0x7f600000UL,
 		.size = 0x00800000UL,
 		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_NGNRNE) |
 		PTE_BLOCK_NON_SHARE | PTE_BLOCK_PXN | PTE_BLOCK_UXN,
@@ -162,10 +188,10 @@ static struct mm_region mt6789_mem_map[] = {
 		PTE_BLOCK_NON_SHARE | PTE_BLOCK_PXN | PTE_BLOCK_UXN,
 	},
 	{
-		/* Framebuffer Reserved */
-		.virt = 0xfe0c8000UL,
-		.phys = 0xfe0c8000UL,
-		.size = 0x01f2f000UL,
+		/* Framebuffer Reserved (covers ADVAN 0xfe007000 and Infinix 0xfe0c8000) */
+		.virt = 0xfe000000UL,
+		.phys = 0xfe000000UL,
+		.size = 0x02000000UL,
 		.attrs = PTE_BLOCK_MEMTYPE(MT_NORMAL_NC) |
 		PTE_BLOCK_INNER_SHARE | PTE_BLOCK_PXN | PTE_BLOCK_UXN
 	},
