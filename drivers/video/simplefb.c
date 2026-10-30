@@ -89,6 +89,21 @@ static int simple_video_probe(struct udevice *dev)
 	return 0;
 }
 
+static int simple_video_bind(struct udevice *dev)
+{
+	struct video_uc_plat *plat = dev_get_uclass_plat(dev);
+	fdt_addr_t base;
+	fdt_size_t size;
+
+	base = dev_read_addr_size(dev, &size);
+	if (base != FDT_ADDR_T_NONE) {
+		plat->base = base;
+		plat->size = size;
+	}
+
+	return 0;
+}
+
 static const struct udevice_id simple_video_ids[] = {
 	{ .compatible = "simple-framebuffer" },
 	{ }
@@ -98,5 +113,6 @@ U_BOOT_DRIVER(simple_video) = {
 	.name	= "simple_video",
 	.id	= UCLASS_VIDEO,
 	.of_match = simple_video_ids,
+	.bind	= simple_video_bind,
 	.probe	= simple_video_probe,
 };
